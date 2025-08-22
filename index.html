@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Micro-Moments of Happiness</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9fafb;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #ffcc70;
+      background: linear-gradient(90deg, #ffcc70 0%, #ff8177 100%);
+      padding: 2rem;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+    }
+
+    header p {
+      margin-top: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .story {
+      background: #fff;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .story h2 {
+      margin-top: 0;
+      font-size: 1.4rem;
+      color: #ff6f61;
+    }
+
+    .story p {
+      margin-bottom: 0.8rem;
+      line-height: 1.6;
+    }
+
+    .story img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 0.5rem;
+    }
+
+    footer {
+      background: #ff8177;
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+
+    .submit-section {
+      background: #fff8f0;
+      border: 2px dashed #ffcc70;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .submit-section h2 {
+      margin-top: 0;
+      color: #ff6f61;
+    }
+
+    .submit-section textarea,
+    .submit-section input,
+    .submit-section select {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin: 0.5rem 0;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .submit-section button {
+      background: #ff8177;
+      border: none;
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.3s ease;
+    }
+
+    .submit-section button:hover {
+      background: #ff6f61;
+    }
+
+    h3.section-title {
+      margin-top: 2rem;
+      color: #444;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 2rem;
+      }
+      .story h2 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Micro-Moments of Happiness</h1>
+    <p>Short, uplifting stories shared by readers like you 🌸</p>
+  </header>
+
+  <main>
+    <section class="submit-section">
+      <h2>Share Your Moment ✨</h2>
+      <input type="text" id="nameInput" placeholder="Your name (optional)">
+      <textarea id="storyInput" rows="4" placeholder="Write your happy moment here..."></textarea>
+      <input type="file" id="imageInput" accept="image/*">
+      <select id="privacyInput">
+        <option value="public">Public</option>
+        <option value="private">Private</option>
+      </select>
+      <button onclick="addStory()">Submit</button>
+    </section>
+
+    <h3 class="section-title">🌍 Public Stories</h3>
+    <section id="stories"></section>
+
+    <h3 class="section-title">🔒 My Private Stories</h3>
+    <section id="privateStories"></section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Micro-Moments of Happiness | Spreading positivity 🌈</p>
+  </footer>
+
+  <script>
+    // Load saved stories on page load
+    window.onload = function() {
+      const savedPublic = JSON.parse(localStorage.getItem('publicStories')) || [];
+      const savedPrivate = JSON.parse(localStorage.getItem('privateStories')) || [];
+
+      savedPublic.forEach(story => renderStory(story, 'stories'));
+      savedPrivate.forEach(story => renderStory(story, 'privateStories'));
+    };
+
+    function addStory() {
+      const nameInput = document.getElementById('nameInput').value.trim();
+      const input = document.getElementById('storyInput');
+      const text = input.value.trim();
+      const imageInput = document.getElementById('imageInput');
+      const privacy = document.getElementById('privacyInput').value;
+
+      if (!text && !imageInput.files.length) {
+        alert('Please write something or upload a picture before submitting!');
+        return;
+      }
+
+      const storyData = {
+        name: nameInput || "Reader",
+        text: text,
+        image: null
+      };
+
+      if (imageInput.files.length) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          storyData.image = e.target.result;
+          saveAndRenderStory(storyData, privacy);
+        };
+        reader.readAsDataURL(imageInput.files[0]);
+      } else {
+        saveAndRenderStory(storyData, privacy);
+      }
+
+      input.value = '';
+      imageInput.value = '';
+      document.getElementById('nameInput').value = '';
+    }
+
+    function saveAndRenderStory(storyData, privacy) {
+      let key = privacy === 'public' ? 'publicStories' : 'privateStories';
+      let stories = JSON.parse(localStorage.getItem(key)) || [];
+      stories.unshift(storyData);
+      localStorage.setItem(key, JSON.stringify(stories));
+      renderStory(storyData, privacy === 'public' ? 'stories' : 'privateStories');
+    }
+
+    function renderStory(story, containerId) {
+      const storySection = document.getElementById(containerId);
+      const newStory = document.createElement('div');
+      newStory.className = 'story';
+      newStory.innerHTML = `<h2>${story.name}'s Moment</h2><p>${story.text}</p>`;
+
+      if (story.image) {
+        const img = document.createElement('img');
+        img.src = story.image;
+        newStory.appendChild(img);
+      }
+
+      storySection.prepend(newStory);
+    }
+  </script>
+</body>
+</html>
